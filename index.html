@@ -296,7 +296,7 @@
     .hero {
       min-height: 100vh;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       position: relative;
       overflow: hidden;
       padding: var(--space-32) 0 var(--space-20);
@@ -306,20 +306,33 @@
       inset: 0;
       z-index: 0;
     }
-    /* Hero car background image — real A2B Defender */
+    /* Stilstaand beeld achter de video */
     .hero-bg-image {
       position: absolute;
       inset: 0;
-      background: url('Content/a2b-hero-web.jpg') center center / cover no-repeat;
-      opacity: 0.25;
-      filter: saturate(0.4) brightness(0.7);
+      background: url('Content/hero-desktop.jpg') center center / cover no-repeat; /* eerste beeld van de video */
+      filter: saturate(0.85) brightness(0.85);
     }
+    @media (max-width: 768px) { .hero-bg-image { background-image: url('Content/hero-mobiel.jpg'); } }
+    /* Video ligt over de foto; pas zichtbaar zodra hij echt speelt */
+    .hero-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+    .hero-bg-video.is-playing { opacity: 1; }
+    /* Donkere verlopen: alleen achter het menu (boven) en de titel en knoppen (links/onder) */
     .hero-bg::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(45, 106, 79, 0.15) 0%, transparent 70%),
-                  radial-gradient(ellipse 60% 50% at 80% 60%, rgba(201, 168, 76, 0.08) 0%, transparent 60%);
+      background: linear-gradient(to bottom, rgba(8, 15, 11, 0.88) 0, rgba(8, 15, 11, 0.82) 120px, transparent 260px),
+                  linear-gradient(to right, rgba(8, 15, 11, 0.6) 0%, rgba(8, 15, 11, 0.4) 45%, transparent 80%);
       z-index: 1;
     }
     .hero-bg::after {
@@ -328,8 +341,8 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 300px;
-      background: linear-gradient(to top, var(--bg-primary), transparent);
+      height: 65%;
+      background: linear-gradient(to top, var(--bg-primary) 0%, rgba(8, 15, 11, 0.72) 40%, rgba(8, 15, 11, 0.45) 70%, transparent 100%);
       z-index: 1;
     }
     .hero-orb {
@@ -350,31 +363,10 @@
       66% { transform: translate(-20px, 30px); }
     }
 
+    .hero > .container { width: 100%; }
     .hero-content {
       position: relative;
       z-index: 2;
-      max-width: 800px;
-    }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      padding: 6px 16px;
-      border: 1px solid var(--border-hover);
-      border-radius: 100px;
-      font-size: var(--text-xs);
-      font-weight: 500;
-      color: var(--gold);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: var(--space-8);
-    }
-    .hero-badge-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--gold);
-      animation: pulse 2s ease-in-out infinite;
     }
     @keyframes pulse {
       0%, 100% { opacity: 1; }
@@ -382,25 +374,17 @@
     }
     .hero h1 {
       font-family: var(--font-heading);
-      font-size: var(--text-hero);
+      font-size: clamp(2.5rem, 5.6vw, 5rem);
       font-weight: 700;
-      line-height: 1.05;
+      line-height: 1.1;
       letter-spacing: -0.02em;
-      margin-bottom: var(--space-6);
+      margin-bottom: var(--space-10);
     }
     .hero h1 .gold {
       background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-    }
-    .hero-sub {
-      font-size: var(--text-xl);
-      color: var(--text-secondary);
-      max-width: 560px;
-      line-height: 1.6;
-      margin-bottom: var(--space-10);
-      font-weight: 300;
     }
     .hero-ctas {
       display: flex;
@@ -479,6 +463,18 @@
       font-size: var(--text-sm);
       color: var(--text-muted);
       margin-top: var(--space-1);
+    }
+
+    /* ===== INTRO ONDER DE HERO ===== */
+    .hero-intro { padding: var(--space-16) 0; }
+    .hero-intro p {
+      max-width: 760px;
+      margin: 0 auto;
+      text-align: center;
+      font-size: var(--text-xl);
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--text-secondary);
     }
 
     /* ===== TRUSTED BY / MARQUEE ===== */
@@ -1525,7 +1521,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       [data-animate] { opacity: 1; transform: none; transition: none; }
-      .hero-orb, .hero-badge-dot { animation: none; }
+      .hero-orb { animation: none; }
       .marquee { animation: none; }
       .parallax-break-img { background-attachment: scroll; }
       .btn-primary::before { display: none; }
@@ -1555,13 +1551,16 @@
     @media (max-width: 480px) {
       .container { padding: 0 16px; }
       .hero { padding: var(--space-24) 0 var(--space-16); }
+      .hero h1 { font-size: 8vw; margin-bottom: var(--space-8); }
+      .hero-bg::before { background: linear-gradient(to bottom, rgba(8, 15, 11, 0.8) 0, rgba(8, 15, 11, 0.7) 60px, transparent 160px); }
+      .hero-bg::after { height: 420px; background: linear-gradient(to top, var(--bg-primary) 0%, rgba(8, 15, 11, 0.78) 50%, rgba(8, 15, 11, 0.68) 75%, transparent 100%); }
       .hero-ctas { flex-direction: column; align-items: flex-start; }
       .hero-ctas .btn-primary, .hero-ctas .btn-secondary { width: 100%; justify-content: center; }
       .btn-primary, .btn-secondary { padding: 14px 24px; font-size: 15px; }
       .section-title { font-size: clamp(1.6rem, 6vw, 2.4rem); }
       .section-subtitle { font-size: clamp(0.95rem, 3.5vw, 1.05rem); }
-      .hero-badge { font-size: 11px; padding: 8px 14px; }
-      .hero-sub { font-size: clamp(1rem, 4vw, 1.15rem); }
+      .hero-intro { padding: var(--space-12) 0; }
+      .hero-intro p { font-size: clamp(1rem, 4vw, 1.15rem); }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: var(--space-4); }
       .stat-number { font-size: clamp(2rem, 8vw, 3rem); }
       .service-card { padding: var(--space-6); }
@@ -1597,7 +1596,7 @@
           <a href="#fleet" class="nav-link" data-i18n="nav-fleet">Vloot</a>
           <a href="#why" class="nav-link" data-i18n="nav-why">Waarom A2B</a>
           <a href="#testimonials" class="nav-link" data-i18n="nav-reviews">Reviews</a>
-          <a href="#rekentool" class="nav-link">Prijsindicatie</a>
+          <a href="#rekentool" class="nav-link" data-i18n="nav-price">Prijsindicatie</a>
           <a href="#faq" class="nav-link">FAQ</a>
         </div>
         <div class="nav-links-right">
@@ -1624,7 +1623,7 @@
       <a href="#fleet" class="nav-link" data-i18n="nav-fleet">Vloot</a>
       <a href="#why" class="nav-link" data-i18n="nav-why">Waarom A2B</a>
       <a href="#testimonials" class="nav-link" data-i18n="nav-reviews">Reviews</a>
-      <a href="#rekentool" class="nav-link">Prijsindicatie</a>
+      <a href="#rekentool" class="nav-link" data-i18n="nav-price">Prijsindicatie</a>
       <a href="#faq" class="nav-link">FAQ</a>
       <a href="#contact" class="btn-nav" data-i18n="nav-cta" style="margin-top:8px;text-align:center;">Offerte aanvragen</a>
       <div class="lang-switcher" style="justify-content:center;margin-top:16px;">
@@ -1638,18 +1637,15 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-bg">
-        <div class="hero-bg-image" id="heroBgImage"></div>
+        <div class="hero-bg-image" id="heroBgImage">
+          <video class="hero-bg-video" id="heroVideo" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-desktop="Content/hero-desktop.mp4" data-mobiel="Content/hero-mobiel.mp4"></video>
+        </div>
         <div class="hero-orb hero-orb-1"></div>
         <div class="hero-orb hero-orb-2"></div>
       </div>
       <div class="container">
         <div class="hero-content" data-animate="fade-up">
-          <div class="hero-badge">
-            <span class="hero-badge-dot"></span>
-            <span data-i18n="hero-badge">Premium chauffeursdiensten op maat</span>
-          </div>
-          <h1 data-i18n-html="hero-h1">Comfortabel, Discreet<br>en <span class="gold">Altijd op Tijd.</span></h1>
-          <p class="hero-sub" data-i18n="hero-sub">Van artiesten en VIP's tot voertuigtransport door heel Europa — wij regelen het vervoer dat past bij uw niveau. Persoonlijk, betrouwbaar en altijd beschikbaar.</p>
+          <h1 data-i18n-html="hero-h1">Stap in.<br><span class="gold">Wij regelen de rest.</span></h1>
           <div class="hero-ctas">
             <div class="magnetic-wrap" data-magnetic>
               <a href="#contact" class="btn-primary">
@@ -1659,10 +1655,17 @@
             </div>
             <a href="#rekentool" class="btn-secondary">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M12 10h2M16 10h.01M8 14h2M12 14h2M16 14h2M8 18h2M12 18h2M16 18h2"/></svg>
-              Prijsindicatie berekenen
+              <span data-i18n="hero-price">Prijsindicatie berekenen</span>
             </a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- INTRO -->
+    <section class="hero-intro">
+      <div class="container">
+        <p data-i18n="hero-intro">Van artiesten en VIP's tot voertuigtransport door heel Europa — wij regelen het vervoer dat past bij uw niveau. Persoonlijk, betrouwbaar en altijd beschikbaar.</p>
       </div>
     </section>
 
@@ -2731,10 +2734,11 @@
         'nav-fleet': 'Vloot',
         'nav-why': 'Waarom A2B',
         'nav-reviews': 'Reviews',
+        'nav-price': 'Prijsindicatie',
         'nav-cta': 'Offerte aanvragen',
-        'hero-badge': 'Premium chauffeursdiensten op maat',
-        'hero-h1': 'Comfortabel, Discreet<br>en <span class="gold">Altijd op Tijd.</span>',
-        'hero-sub': 'Van artiesten en VIP\'s tot voertuigtransport door heel Europa — wij regelen het vervoer dat past bij uw niveau. Persoonlijk, betrouwbaar en altijd beschikbaar.',
+        'hero-price': 'Prijsindicatie berekenen',
+        'hero-h1': 'Stap in.<br><span class="gold">Wij regelen de rest.</span>',
+        'hero-intro': 'Van artiesten en VIP\'s tot voertuigtransport door heel Europa — wij regelen het vervoer dat past bij uw niveau. Persoonlijk, betrouwbaar en altijd beschikbaar.',
         'hero-cta2': 'Zo werkt het',
         'trusted-label': 'Vertrouwd door toonaangevende organisaties en merken',
         'problem-label': 'De realiteit',
@@ -2825,10 +2829,11 @@
         'nav-fleet': 'Fleet',
         'nav-why': 'Why A2B',
         'nav-reviews': 'Reviews',
+        'nav-price': 'Pricing',
         'nav-cta': 'Request a quote',
-        'hero-badge': 'Premium chauffeur services on demand',
-        'hero-h1': 'Comfortable, Discreet<br>and <span class="gold">Always on Time.</span>',
-        'hero-sub': 'From artists and VIPs to vehicle transport across Europe — we arrange transport that matches your standards. Personal, reliable and always available.',
+        'hero-price': 'Get a price estimate',
+        'hero-h1': 'Get in.<br><span class="gold">We\'ll handle the rest.</span>',
+        'hero-intro': 'From artists and VIPs to vehicle transport across Europe — we arrange transport that matches your standards. Personal, reliable and always available.',
         'hero-cta2': 'How it works',
         'trusted-label': 'Trusted by leading organisations and brands',
         'problem-label': 'The reality',
@@ -3093,6 +3098,27 @@
       });
     }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
     document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
+
+    // ===== HERO VIDEO =====
+    // Laadt alleen de versie die bij het scherm past. Bij "minder beweging" of als afspelen niet lukt, blijft de foto staan.
+    const heroVideo = document.getElementById('heroVideo');
+    const minderBeweging = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function updateHeroVideo() {
+      if (minderBeweging.matches) {
+        heroVideo.classList.remove('is-playing');
+        heroVideo.pause();
+        return;
+      }
+      if (!heroVideo.getAttribute('src')) {
+        heroVideo.src = window.matchMedia('(max-width: 768px)').matches ? heroVideo.dataset.mobiel : heroVideo.dataset.desktop;
+      }
+      heroVideo.muted = true;
+      heroVideo.play().catch(() => {});
+    }
+    heroVideo.addEventListener('playing', () => { if (!minderBeweging.matches) heroVideo.classList.add('is-playing'); });
+    heroVideo.addEventListener('error', () => heroVideo.classList.remove('is-playing'));
+    minderBeweging.addEventListener('change', updateHeroVideo);
+    updateHeroVideo();
 
     // ===== HERO PARALLAX =====
     const heroBgImage = document.getElementById('heroBgImage');
