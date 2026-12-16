@@ -664,84 +664,155 @@
       padding: var(--space-24) 0;
       overflow: hidden;
     }
-    .fleet-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-4);
-    }
-    .fleet-col {
-      display: flex;
-      flex-direction: column;
-    }
-    .fleet-item {
+    /* Carrousel: de plaats van elke auto wordt in het script berekend */
+    .vloot { position: relative; }
+    .vloot-podium {
       position: relative;
+      height: clamp(230px, 40vw, 470px);
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
       border-radius: 16px;
-      overflow: hidden;
-      cursor: pointer;
-      height: 420px;
     }
-    .fleet-item img {
+    .vloot-podium:focus { outline: none; }
+    .vloot-podium:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    .vloot-gloed {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(1000px, 110%);
+      height: 110%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(closest-side, rgba(201, 168, 76, 0.34), rgba(201, 168, 76, 0.13) 45%, transparent);
+      pointer-events: none;
+    }
+    .vloot-auto {
+      --amp: 0;
+      position: absolute;
+      left: 50%;
+      bottom: 9%;
+      width: min(760px, 64%);
+      aspect-ratio: 2.1;
+      margin-left: calc(min(760px, 64%) / -2);
+      transform-origin: 50% 100%;
+      cursor: pointer;
+      will-change: transform;
+    }
+    .vloot-auto.is-voor { cursor: default; }
+    .vloot-schaduw {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      bottom: -7%;
+      height: 15%;
+      background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.45) 55%, transparent);
+      animation: vloot-schaduw 5s ease-in-out infinite;
+    }
+    .vloot-zweef {
+      position: absolute;
+      inset: 0;
+      animation: vloot-zweef 5s ease-in-out infinite;
+    }
+    .vloot-auto img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center center;
+      object-fit: contain;
+      object-position: 50% 100%;
       display: block;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s;
-      filter: saturate(0.85) brightness(0.9);
+      pointer-events: none;
+      /* dun lichtrandje rond de auto */
+      filter: drop-shadow(0 0 1px rgba(255, 244, 220, 0.5)) drop-shadow(0 0 6px rgba(221, 192, 106, 0.12));
+      transform: perspective(1200px) rotateX(var(--kx, 0deg)) rotateY(var(--ky, 0deg));
+      transition: transform 0.35s ease-out;
     }
-    .fleet-item:hover img {
-      transform: scale(1.04);
-      filter: saturate(1) brightness(1);
+    @keyframes vloot-zweef {
+      50% { transform: translateY(calc(var(--amp) * -10px)); }
     }
-    .fleet-item::after {
+    @keyframes vloot-schaduw {
+      50% { transform: scale(calc(1 - var(--amp) * 0.07)); opacity: calc(1 - var(--amp) * 0.3); }
+    }
+    .vloot:not(.in-beeld) .vloot-zweef,
+    .vloot:not(.in-beeld) .vloot-schaduw { animation-play-state: paused; }
+    .vloot-teksten {
+      display: grid;
+      margin-top: var(--space-4);
+      text-align: center;
+    }
+    .vloot-tekst {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.6s ease-in-out, visibility 0.6s;
+    }
+    .vloot-tekst.is-actief { visibility: visible; opacity: 1; }
+    .vloot-merk {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;             /* zelfde ruimte voor elk logo, zodat de titel niet verspringt */
+      margin-bottom: var(--space-3);
+    }
+    .vloot-merk img { display: block; height: 48px; width: auto; }
+    .vloot-merk .logo-ovaal { height: 40px; }
+    .vloot-ster { position: relative; }
+    .vloot-ster::before {       /* zachte lichte gloed achter de ster */
       content: '';
       position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(8, 15, 11, 0.7) 0%, transparent 50%);
-      pointer-events: none;
+      inset: -22px;
+      background: radial-gradient(closest-side, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.1) 60%, transparent);
     }
-    .fleet-item-label {
-      text-align: center;
-      margin-top: var(--space-3);
+    .vloot-ster img { position: relative; }
+    .vloot-merknaam {
+      display: none;
       font-family: var(--font-heading);
-      font-size: var(--text-sm);
+      font-size: var(--text-lg);
       font-weight: 600;
-      color: var(--text-primary);
       letter-spacing: 0.04em;
-      text-transform: uppercase;
+      color: var(--gold);
     }
-    .fleet-item-label span {
+    .vloot.merk-als-tekst .vloot-logo { display: none; }
+    .vloot.merk-als-tekst .vloot-merknaam { display: block; }
+    .vloot-model {
+      font-family: var(--font-heading);
+      font-size: var(--text-3xl);
+      font-weight: 700;
+      line-height: 1.2;
+      color: #fff;
+    }
+    .vloot-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      margin-top: var(--space-6);
+    }
+    .vloot-stippen { display: flex; }
+    .vloot-stip {
+      width: 28px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+    .vloot-stip::before {
+      content: '';
       display: block;
-      font-family: var(--font-body);
-      font-size: var(--text-xs);
-      font-weight: 400;
-      color: var(--text-muted);
-      text-transform: none;
-      letter-spacing: 0;
-      margin-top: 2px;
+      width: 9px;
+      height: 9px;
+      margin: auto;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.3s, transform 0.3s;
     }
-    .fleet-item:first-child {
-      grid-row: auto;
-    }
-    .fleet-item .fleet-gold-border {
-      position: absolute;
-      inset: 0;
-      border: 2px solid transparent;
-      border-radius: 16px;
-      transition: border-color 0.4s;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .fleet-item:hover .fleet-gold-border {
-      border-color: var(--gold);
-      box-shadow: inset 0 0 30px var(--gold-glow);
-    }
-
+    .vloot-stip.is-actief::before { background: var(--gold); transform: scale(1.3); }
     @media (max-width: 768px) {
-      .fleet-grid {
-        grid-template-columns: 1fr;
-        grid-template-rows: repeat(3, 280px);
-      }
+      .vloot-podium { height: clamp(190px, 52vw, 400px); }
+      .vloot-auto { width: 82%; margin-left: -41%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vloot-zweef, .vloot-schaduw { animation: none; }
+      .vloot-auto img, .vloot-tekst, .vloot-stip::before { transition: none; }
     }
 
     /* ===== SERVICES ===== */
@@ -1738,6 +1809,77 @@
       </div>
     </section>
 
+    <!-- FLEET SHOWCASE -->
+    <section class="fleet" id="fleet">
+      <div class="container">
+        <div class="section-header section-header-center" data-animate="fade-up">
+          <div class="section-label"><span class="section-label-line"></span> <span data-i18n="fleet-label">De vloot</span> <span class="section-label-line"></span></div>
+          <h2 class="section-title" data-i18n-html="fleet-title">Voertuigen die Passen bij het<br><span style="color: var(--gold)">Niveau</span> van Uw Evenement</h2>
+          <p class="section-subtitle" style="margin-top: var(--space-3); color: var(--gold); font-size: var(--text-sm); letter-spacing: 0.04em;" data-i18n="fleet-note">Alle voertuigen zijn uitsluitend beschikbaar op aanvraag.</p>
+        </div>
+        <div class="vloot" id="vloot" data-animate="scale-up" data-delay="1">
+          <div class="vloot-podium" id="vlootPodium" tabindex="0" role="group" aria-label="De vloot" data-i18n-attr="aria-label:fleet-label">
+            <div class="vloot-gloed"></div>
+            <!-- Foto vervangen? Zet een nieuwe, strak om de auto uitgesneden WebP met dezelfde naam in Content/vloot/ -->
+            <div class="vloot-auto">
+              <div class="vloot-schaduw"></div>
+              <div class="vloot-zweef"><img data-src="Content/vloot/defender.webp" alt="Land Rover Defender" draggable="false"></div>
+            </div>
+            <div class="vloot-auto">
+              <div class="vloot-schaduw"></div>
+              <div class="vloot-zweef"><img data-src="Content/vloot/vklasse.webp" alt="Mercedes V-Klasse" data-i18n-attr="alt:f2-name" draggable="false"></div>
+            </div>
+            <div class="vloot-auto">
+              <div class="vloot-schaduw"></div>
+              <div class="vloot-zweef"><img data-src="Content/vloot/vito.webp" alt="Mercedes Vito" draggable="false"></div>
+            </div>
+          </div>
+          <div class="vloot-teksten" aria-live="polite">
+            <div class="vloot-tekst is-actief">
+              <h3>
+                <span class="vloot-merk">
+                  <span class="vloot-logo"><img class="logo-ovaal" data-src="Content/vloot/logo-landrover.webp" alt="Land Rover" width="228" height="120"></span>
+                  <span class="vloot-merknaam">Land Rover</span>
+                </span>
+                <span class="vloot-model">Defender</span>
+              </h3>
+            </div>
+            <div class="vloot-tekst">
+              <h3>
+                <span class="vloot-merk">
+                  <span class="vloot-logo vloot-ster"><img data-src="Content/vloot/logo-mercedes.webp" alt="Mercedes-Benz" width="144" height="144"></span>
+                  <span class="vloot-merknaam">Mercedes-Benz</span>
+                </span>
+                <span class="vloot-model" data-i18n="f2-model">V-Klasse</span>
+              </h3>
+            </div>
+            <div class="vloot-tekst">
+              <h3>
+                <span class="vloot-merk">
+                  <span class="vloot-logo vloot-ster"><img data-src="Content/vloot/logo-mercedes.webp" alt="Mercedes-Benz" width="144" height="144"></span>
+                  <span class="vloot-merknaam">Mercedes-Benz</span>
+                </span>
+                <span class="vloot-model">Vito</span>
+              </h3>
+            </div>
+          </div>
+          <div class="vloot-nav">
+            <button type="button" class="blog-nav-btn" id="vlootVorige" aria-label="Vorige" data-i18n-attr="aria-label:aria-prev">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="vloot-stippen">
+              <button type="button" class="vloot-stip" aria-label="Land Rover Defender"></button>
+              <button type="button" class="vloot-stip" aria-label="Mercedes V-Klasse" data-i18n-attr="aria-label:f2-name"></button>
+              <button type="button" class="vloot-stip" aria-label="Mercedes Vito"></button>
+            </div>
+            <button type="button" class="blog-nav-btn" id="vlootVolgende" aria-label="Volgende" data-i18n-attr="aria-label:aria-next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SERVICES -->
     <section class="section" id="services" style="background: var(--bg-secondary);">
       <div class="container">
@@ -1884,40 +2026,6 @@
           </div>
         </div>
 
-      </div>
-    </section>
-
-    <!-- FLEET SHOWCASE -->
-    <section class="fleet" id="fleet">
-      <div class="container">
-        <div class="section-header section-header-center" data-animate="fade-up">
-          <div class="section-label"><span class="section-label-line"></span> <span data-i18n="fleet-label">De vloot</span> <span class="section-label-line"></span></div>
-          <h2 class="section-title" data-i18n-html="fleet-title">Voertuigen die Passen bij het<br><span style="color: var(--gold)">Niveau</span> van Uw Evenement</h2>
-          <p class="section-subtitle" style="margin-top: var(--space-3); color: var(--gold); font-size: var(--text-sm); letter-spacing: 0.04em;" data-i18n="fleet-note">Alle voertuigen zijn uitsluitend beschikbaar op aanvraag.</p>
-        </div>
-        <div class="fleet-grid" data-animate="scale-up" data-delay="1">
-          <div class="fleet-col">
-            <div class="fleet-item">
-              <img src="Content/a2b-hero-web.jpg" alt="Land Rover Defender" loading="lazy" width="800" height="600" style="object-position: center 65%;">
-              <div class="fleet-gold-border"></div>
-            </div>
-            <div class="fleet-item-label">Land Rover Defender</div>
-          </div>
-          <div class="fleet-col">
-            <div class="fleet-item">
-              <img src="Content/Vklasse.jpg" alt="Mercedes V-Klasse" data-i18n-attr="alt:f2-name" loading="lazy" width="800" height="600" style="object-position: center 70%;">
-              <div class="fleet-gold-border"></div>
-            </div>
-            <div class="fleet-item-label" data-i18n="f2-name">Mercedes V-Klasse</div>
-          </div>
-          <div class="fleet-col">
-            <div class="fleet-item">
-              <img src="Content/Vito.jpg" alt="Mercedes Vito" loading="lazy" width="800" height="600" style="object-position: center center;">
-              <div class="fleet-gold-border"></div>
-            </div>
-            <div class="fleet-item-label">Mercedes Vito</div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -2919,6 +3027,7 @@
         'alt-s2': 'Voertuig transport door Europa',
         'alt-s3': 'Dagje uit en leisure chauffeur',
         'f2-name': 'Mercedes V-Klasse',
+        'f2-model': 'V-Klasse',
         'cta-whatsapp': 'WhatsApp ons',
         'cta-mail': 'Stuur een e-mail',
         'href-whatsapp': 'https://wa.me/+31614683020?text=Hallo%20A2B,%20ik%20wil%20graag%20een%20offerte%20aanvragen.',
@@ -3098,6 +3207,7 @@
         'alt-s2': 'Vehicle transport across Europe',
         'alt-s3': 'Day out and leisure chauffeur',
         'f2-name': 'Mercedes V-Class',
+        'f2-model': 'V-Class',
         'cta-whatsapp': 'WhatsApp us',
         'cta-mail': 'Send an email',
         'href-whatsapp': 'https://wa.me/+31614683020?text=Hello%20A2B,%20I%20would%20like%20to%20request%20a%20quote.',
@@ -3383,6 +3493,142 @@
     heroVideo.addEventListener('error', () => heroVideo.classList.remove('is-playing'));
     minderBeweging.addEventListener('change', updateHeroVideo);
     updateHeroVideo();
+
+    // ===== VLOOT CARROUSEL =====
+    // INSTELLING: true = merklogo's tonen, false = merknaam in gouden tekst
+    const VLOOT_LOGOS = true;
+    (function () {
+      const vloot = document.getElementById('vloot');
+      if (!VLOOT_LOGOS) {
+        vloot.classList.add('merk-als-tekst');
+        vloot.querySelectorAll('.vloot-logo').forEach(l => l.remove());
+      }
+      const podium = document.getElementById('vlootPodium');
+      const autos = [...vloot.querySelectorAll('.vloot-auto')];
+      const teksten = [...vloot.querySelectorAll('.vloot-tekst')];
+      const stippen = [...vloot.querySelectorAll('.vloot-stip')];
+      const aantal = autos.length;
+      const DUUR = 700;      // tijd van een wissel in milliseconden
+      let stand = 0;         // huidige draaiing (1 = één auto verder)
+      let doel = 0;          // auto waar we naartoe draaien
+      let frame = 0;
+
+      // Zet alle auto's op hun plek op de boog
+      function teken() {
+        const breed = podium.clientWidth;
+        const mobiel = window.innerWidth <= 768;
+        const straal = breed * (mobiel ? 0.86 : 0.66);
+        autos.forEach((auto, i) => {
+          const hoek = (i - stand) * 2 * Math.PI / aantal;
+          const diep = 1 - Math.cos(hoek);              // 0 = vooraan, 1,5 = rustplek achteraan
+          const schaal = 1 / (1 + diep * 0.42);
+          const voor = Math.max(0, 1 - diep / 1.5);     // 1 = vooraan, 0 = achteraan
+          const x = Math.sin(hoek) * straal * schaal;
+          const y = -(1 - schaal) * podium.clientHeight * 0.42;
+          auto.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${schaal.toFixed(4)}) perspective(1400px) rotateY(${(-Math.sin(hoek) * 22).toFixed(2)}deg)`;
+          auto.style.zIndex = Math.round(100 - diep * 40);
+          auto.style.filter = voor > 0.995 ? 'none' : `brightness(${(0.8 + voor * 0.2).toFixed(3)}) blur(${((1 - voor) * 1.5).toFixed(2)}px)`;
+          auto.style.setProperty('--amp', Math.max(0, voor * 2 - 1).toFixed(3));
+        });
+      }
+
+      function draai() {
+        cancelAnimationFrame(frame);
+        if (minderBeweging.matches) { stand = doel; teken(); return; }
+        const van = stand, start = performance.now();
+        (function stap(nu) {
+          const t = Math.min(1, Math.max(0, (nu - start) / DUUR));
+          stand = van + (doel - van) * (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
+          teken();
+          if (t < 1) frame = requestAnimationFrame(stap);
+        })(start);
+      }
+
+      function gaNaar(nieuw) {
+        doel = nieuw;
+        const actief = ((doel % aantal) + aantal) % aantal;
+        autos.forEach((a, i) => { a.classList.toggle('is-voor', i === actief); a.setAttribute('aria-hidden', i !== actief); });
+        teksten.forEach((t, i) => t.classList.toggle('is-actief', i === actief));
+        stippen.forEach((s, i) => {
+          s.classList.toggle('is-actief', i === actief);
+          if (i === actief) s.setAttribute('aria-current', 'true'); else s.removeAttribute('aria-current');
+        });
+        kantel(0, 0);
+        draai();
+      }
+
+      // Kortste weg naar een bepaalde auto
+      function gaNaarAuto(i) {
+        let verschil = (((i - doel) % aantal) + aantal) % aantal;
+        if (verschil > aantal / 2) verschil -= aantal;
+        if (verschil) gaNaar(doel + verschil);
+      }
+
+      // Voorste auto kantelt mee met de muis
+      function kantel(x, y) {
+        autos.forEach(a => {
+          const voor = a.classList.contains('is-voor');
+          a.style.setProperty('--ky', (voor ? x * 5 : 0).toFixed(2) + 'deg');
+          a.style.setProperty('--kx', (voor ? y * -3 : 0).toFixed(2) + 'deg');
+        });
+      }
+      const metMuis = window.matchMedia('(hover: hover) and (pointer: fine)');
+      podium.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || !metMuis.matches || minderBeweging.matches) return;
+        const r = podium.getBoundingClientRect();
+        kantel((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+      });
+      podium.addEventListener('pointerleave', () => kantel(0, 0));
+
+      document.getElementById('vlootVorige').addEventListener('click', () => gaNaar(doel - 1));
+      document.getElementById('vlootVolgende').addEventListener('click', () => gaNaar(doel + 1));
+      stippen.forEach((s, i) => s.addEventListener('click', () => gaNaarAuto(i)));
+      vloot.addEventListener('keydown', e => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); gaNaar(doel - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); gaNaar(doel + 1); }
+      });
+
+      // Vegen: de auto's volgen de vinger
+      let veeg = null, geveegd = false;
+      podium.addEventListener('pointerdown', e => {
+        geveegd = false;
+        if (e.pointerType === 'mouse' || !e.isPrimary) return;
+        cancelAnimationFrame(frame);
+        veeg = { id: e.pointerId, x: e.clientX, stand: stand };
+      });
+      podium.addEventListener('pointermove', e => {
+        if (!veeg || e.pointerId !== veeg.id) return;
+        const dx = e.clientX - veeg.x;
+        if (Math.abs(dx) > 10) geveegd = true;
+        if (!minderBeweging.matches) {
+          stand = veeg.stand - Math.max(-1, Math.min(1, dx / podium.clientWidth));
+          teken();
+        }
+      });
+      function eindeVeeg(e) {
+        if (!veeg || e.pointerId !== veeg.id) return;
+        const dx = e.clientX - veeg.x;
+        veeg = null;
+        if (e.type === 'pointerup' && Math.abs(dx) > 40) gaNaar(doel + (dx < 0 ? 1 : -1));
+        else draai();
+      }
+      window.addEventListener('pointerup', eindeVeeg);
+      window.addEventListener('pointercancel', eindeVeeg);
+      autos.forEach((a, i) => a.addEventListener('click', () => { if (!geveegd) gaNaarAuto(i); }));
+
+      // Foto's pas laden als de sectie bijna in beeld is
+      const laden = new IntersectionObserver(items => {
+        if (!items.some(i => i.isIntersecting)) return;
+        laden.disconnect();
+        vloot.querySelectorAll('img[data-src]').forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+      }, { rootMargin: '400px 0px' });
+      laden.observe(vloot);
+      new IntersectionObserver(items => vloot.classList.toggle('in-beeld', items[items.length - 1].isIntersecting)).observe(vloot);
+
+      window.addEventListener('resize', teken);
+      gaNaar(0);
+    })();
 
     // ===== HERO PARALLAX =====
     const heroBgImage = document.getElementById('heroBgImage');
