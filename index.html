@@ -2268,10 +2268,22 @@
           <div class="rt-field">
             <label>Tijdslot van de rit</label>
             <select id="rt-l-tijdslot" onchange="rtCalcLeisure()">
-              <option value="dag">Overdag (07:00 – 00:00) — €25/uur</option>
-              <option value="nacht">Nacht (00:00 – 07:00) — €27,50/uur</option>
-              <option value="mix">Mix dag + nacht</option>
+              <option value="dag">Overdag (07:00 – 00:00) — €30/uur</option>
+              <option value="nacht">Nacht (00:00 – 07:00) — €35/uur</option>
+              <option value="mix">Mix dag + nacht — €32,50/uur</option>
             </select>
+          </div>
+          <div class="rt-field">
+            <div class="rt-toggle-field">
+              <div class="rt-toggle-label">
+                <strong>Rit op een feestdag</strong><br>
+                <span style="font-size:12px;color:var(--text-muted)">Geldt op Koningsdag, 24, 25, 26 en 31 december en 1 januari.</span>
+              </div>
+              <label class="rt-toggle-track">
+                <input type="checkbox" id="rt-l-feestdag" aria-label="Rit op een feestdag" onchange="rtUpdateTijdslot();rtCalcLeisure()">
+                <span class="rt-toggle-thumb"></span>
+              </label>
+            </div>
           </div>
           <div class="rt-field">
             <div class="rt-toggle-field">
@@ -2289,7 +2301,7 @@
             <div class="rt-field">
               <label>Wachttijd volgchauffeur op locatie</label>
               <div class="rt-slider-value" id="rt-l-wacht-val">0 min</div>
-              <input type="range" id="rt-l-wacht" min="0" max="240" value="0" step="30" oninput="rtUpdateWacht();rtCalcLeisure()">
+              <input type="range" id="rt-l-wacht" min="0" max="240" value="0" step="15" oninput="rtUpdateWacht();rtCalcLeisure()">
               <div class="rt-slider-labels"><span>0 min</span><span>4 uur</span></div>
             </div>
             <div class="rt-field">
@@ -2332,7 +2344,7 @@
               <div class="rt-result-suffix" id="rt-l-btw-label">excl. BTW</div>
             </div>
             <div class="rt-result-breakdown" id="rt-l-breakdown"></div>
-            <div class="rt-result-note"><span>Let op:</span> Uren worden gerekend vanaf vertrek chauffeur (Bussum) tot thuiskomst. Wachttijd volgchauffeur wordt per half uur berekend à €7,50. Dit is een indicatie — de exacte prijs bespreken we altijd vooraf.</div>
+            <div class="rt-result-note"><span>Let op:</span> Uren worden gerekend vanaf vertrek chauffeur (Bussum) tot thuiskomst. Wachttijd volgchauffeur wordt per 15 minuten berekend à €10. Dit is een indicatie — de exacte prijs bespreken we altijd vooraf.</div>
           </div>
         </div>
 
@@ -2360,6 +2372,18 @@
             if (document.getElementById('rt-l-volg').checked) { document.getElementById('rt-l-volgkm').value = Math.min(parseFloat(v), 300); document.getElementById('rt-l-volgkm-val').textContent = v + ' km'; }
           };
           window.rtUpdateUren = function() { document.getElementById('rt-l-uren-val').textContent = parseFloat(document.getElementById('rt-l-uren').value) + ' uur'; };
+          var RT_L_UURTARIEF = {
+            normaal:  {dag:30, nacht:35, mix:32.50},
+            feestdag: {dag:40, nacht:45, mix:42.50}
+          };
+          function rtUurtarieven() { return document.getElementById('rt-l-feestdag').checked ? RT_L_UURTARIEF.feestdag : RT_L_UURTARIEF.normaal; }
+          window.rtUpdateTijdslot = function() {
+            var tarieven = rtUurtarieven();
+            Array.from(document.getElementById('rt-l-tijdslot').options).forEach(function(o) {
+              var t = tarieven[o.value];
+              o.textContent = o.textContent.replace(/€[\d,]+\/uur/, '€' + (t % 1 ? t.toFixed(2).replace('.', ',') : t) + '/uur');
+            });
+          };
           window.rtUpdateWacht = function() { var v = parseInt(document.getElementById('rt-l-wacht').value); document.getElementById('rt-l-wacht-val').textContent = v === 0 ? '0 min' : v + ' min'; };
           window.rtUpdateVolgkm = function() { document.getElementById('rt-l-volgkm-val').textContent = document.getElementById('rt-l-volgkm').value + ' km'; };
           window.rtToggleVolgVelden = function() {
@@ -2549,18 +2573,18 @@
             var ts = document.getElementById('rt-l-tijdslot').value;
             var volg = document.getElementById('rt-l-volg').checked;
             var parking = document.getElementById('rt-l-parking').checked;
-            var ut = ts==='nacht'?27.50:ts==='mix'?26.25:25;
+            var ut = rtUurtarieven()[ts], feestdag = document.getElementById('rt-l-feestdag').checked;
             var rtu = (afstand*2)/70, rtm = Math.round(rtu*60);
             var totu = Math.max(uren + rtu, 4);
             var fu = Math.max(uren, 4);
             var mn2 = document.getElementById('rt-l-minimum-notice');
             if (mn2) mn2.style.display = uren<4?'block':'none';
-            var kk = volg?0:afstand*2*0.23, rk = totu*ut;
+            var kk = volg?0:afstand*2*0.25, rk = totu*ut;
             var vs=0,vw=0,vk=0;
             if (volg) {
-              vs = ts==='nacht'?30:25;
-              var wm = parseInt(document.getElementById('rt-l-wacht').value); vw = Math.floor(wm/30)*7.50;
-              var kkm = parseFloat(document.getElementById('rt-l-volgkm').value); vk = (kkm*2)*0.35;
+              vs = ts==='nacht'?50:40;
+              var wm = parseInt(document.getElementById('rt-l-wacht').value); vw = Math.floor(wm/15)*10;
+              var kkm = parseFloat(document.getElementById('rt-l-volgkm').value); vk = (kkm*2)*0.40;
             }
             var pk = 0;
             if (parking) {
@@ -2572,13 +2596,13 @@
             document.getElementById('rt-l-btw-label').textContent = rtLBtw==='incl'?'incl. BTW':'excl. BTW';
             var totuLabel = Math.round(totu*10)/10;
             var chLabel = totu <= 4 ? '4u (min.)' : fu+'u + '+rtm+' min reistijd = '+totuLabel+'u';
-            var rows = [['Chauffeur ('+chLabel+')', rtFmt(rtApplyBtw(rk,rtLBtw))]];
-            if (!volg) { rows.push(['Kilometervergoeding Bussum → locatie ('+(afstand*2)+' km × €0,23)', rtFmt(rtApplyBtw(kk,rtLBtw))]); }
+            var rows = [['Chauffeur '+(feestdag?'feestdag ':'')+'('+chLabel+')', rtFmt(rtApplyBtw(rk,rtLBtw))]];
+            if (!volg) { rows.push(['Kilometervergoeding Bussum → locatie ('+(afstand*2)+' km × €0,25)', rtFmt(rtApplyBtw(kk,rtLBtw))]); }
             else {
               rows.push(['Kilometervergoeding vervalt — volgchauffeur neemt km over','€ 0']);
               rows.push(['Volgchauffeur startvergoeding ('+(ts==='nacht'?'nacht':'dag')+')', rtFmt(rtApplyBtw(vs,rtLBtw))]);
-              if (vw>0) { var wm2=parseInt(document.getElementById('rt-l-wacht').value); rows.push(['Wachttijd volgchauffeur ('+wm2+' min × €7,50/halfuur)', rtFmt(rtApplyBtw(vw,rtLBtw))]); }
-              if (vk>0) { var kkm2=parseFloat(document.getElementById('rt-l-volgkm').value); rows.push(['Klus-km volgchauffeur ('+kkm2+' km heen + terug = '+(kkm2*2)+' km × €0,35)', rtFmt(rtApplyBtw(vk,rtLBtw))]); }
+              if (vw>0) { var wm2=parseInt(document.getElementById('rt-l-wacht').value); rows.push(['Wachttijd volgchauffeur ('+wm2+' min × €10/15 min)', rtFmt(rtApplyBtw(vw,rtLBtw))]); }
+              if (vk>0) { var kkm2=parseFloat(document.getElementById('rt-l-volgkm').value); rows.push(['Klus-km volgchauffeur ('+kkm2+' km heen + terug = '+(kkm2*2)+' km × €0,40)', rtFmt(rtApplyBtw(vk,rtLBtw))]); }
             }
             if (parking && pk>0) { rows.push(['Parkeerkosten ('+fu+'u × €'+(parseFloat(document.getElementById('rt-l-parkeertarief').value)||0).toFixed(2)+'/uur)', rtFmt(rtApplyBtw(pk,rtLBtw))]); }
             document.getElementById('rt-l-breakdown').innerHTML = rows.map(function(r){ return '<div class="rt-result-row"><span class="rt-result-row-label">'+r[0]+'</span><span class="rt-result-row-value">'+r[1]+'</span></div>'; }).join('');
