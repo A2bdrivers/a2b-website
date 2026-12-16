@@ -2171,12 +2171,12 @@
 
       <div class="rt-wrap">
         <div class="rt-tabs">
-          <button class="rt-tab-btn active" onclick="rtSwitchTab('voertuig', event)">🚗 Voertuig transport Europa</button>
-          <button class="rt-tab-btn" onclick="rtSwitchTab('leisure', event)">✦ Leisure rit</button>
+          <button class="rt-tab-btn" onclick="rtSwitchTab('voertuig', event)">🚗 Voertuig transport Europa</button>
+          <button class="rt-tab-btn active" onclick="rtSwitchTab('leisure', event)">✦ Leisure rit</button>
         </div>
 
         <!-- VOERTUIG TRANSPORT -->
-        <div class="rt-card active" id="rt-tab-voertuig">
+        <div class="rt-card" id="rt-tab-voertuig">
           <div class="rt-field">
             <label>Ophaaladres (stad of regio in Nederland)</label>
             <select id="rt-v-vertrek" onchange="rtOnVertrekChange()">
@@ -2246,7 +2246,7 @@
         </div>
 
         <!-- LEISURE -->
-        <div class="rt-card" id="rt-tab-leisure">
+        <div class="rt-card active" id="rt-tab-leisure">
           <div class="rt-field">
             <label>Jouw vertrekadres</label>
             <input type="text" id="rt-l-adres" placeholder="bijv. Keizersgracht 123, Amsterdam" oninput="rtOnAdresInput()">
